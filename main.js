@@ -18,7 +18,7 @@ socket.on('saleFeed', (result) => {
             if(result.sales[i].salePrice/100 < 5 && result.sales[i].category == "Container")
             {
                 var output = `${result.sales[i].marketName} listed for ${result.sales[i].salePrice/100}`+
-                ` ${result.sales[i].currency} ${result.sales[i].saleId}`;
+                ` ${result.sales[i].currency} https://skinport.com/nl/item/${result.sales[i].url}/${result.sales[i].saleId}`;
 
                 if(prevOutput = output)
                 {
