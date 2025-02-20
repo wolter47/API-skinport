@@ -10,14 +10,28 @@ const socket = io('wss://skinport.com', {
 socket.on('saleFeed', (result) => {
     if (result.eventType = 'listed')
     {
+        count = 0;
+        prevOutput = "";
+        output = "";
         for (let i = 0; i < result.sales.length; i++)
         {
-            //console.log(result);
-            if(result.sales[i].salePrice/100 < 5)
+            if(result.sales[i].salePrice/100 < 5 && result.sales[i].category == "Container")
             {
-                console.log(result.sales[i].marketName + " listed for " + result.sales[i].salePrice/100 + " " + result.sales[i].currency +" "+result.sales[i].saleId );
+                var output = `${result.sales[i].marketName} listed for ${result.sales[i].salePrice/100}`+
+                ` ${result.sales[i].currency} ${result.sales[i].saleId}`;
+
+                if(prevOutput = output)
+                {
+                    count ++;
+                }
+
+                prevOutput = output;
             }
         };
+        if(count  != 0)
+        {
+            console.log(count +"x "+ output);
+        }
     }
 });
 
