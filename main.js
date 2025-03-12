@@ -1,6 +1,7 @@
-const { io } = require("socket.io-client");
-const parser = require("socket.io-msgpack-parser");
-
+import  { io } from "socket.io-client";
+import parser from "socket.io-msgpack-parser";
+import apiGet from './apiGet.js';
+const apiInstance = new apiGet(Date.now());
 const socket = io('wss://skinport.com', {
   transports: ['websocket'],
   parser,  
@@ -10,14 +11,14 @@ const socket = io('wss://skinport.com', {
 socket.on('saleFeed', (result) => {
     if (result.eventType = 'listed')
     {
-        count = 0;
-        prevOutput = "";
-        output = "";
+        let count = 0;
+        var prevOutput = "";
+        var output = "";
         for (let i = 0; i < result.sales.length; i++)
         {
             if(result.sales[i].salePrice/100 < 5 && result.sales[i].category == "Container")
             {
-                var output = `${result.sales[i].marketName} listed for ${result.sales[i].salePrice/100}`+
+                output = `${result.sales[i].marketName} listed for ${result.sales[i].salePrice/100}`+
                 ` ${result.sales[i].currency} https://skinport.com/nl/item/${result.sales[i].url}/${result.sales[i].saleId}`;
 
                 if(prevOutput = output)
@@ -31,6 +32,7 @@ socket.on('saleFeed', (result) => {
         if(count  != 0)
         {
             console.log(count +"x "+ output);
+            apiInstance.salesHistory(result.marketHashName);
         }
     }
 });
