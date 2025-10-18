@@ -3,7 +3,7 @@ USE `CS2-MARKET`;
 
 CREATE TABLE `tblSkinportData`(
     `id` INT UNSIGNED PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `market_hash_name` TINYTEXT NOT NULL,
+    `market_hash_name` VARCHAR(255) NOT NULL UNIQUE,
     `suggested_price` FLOAT NOT NULL,
     `quantity` INT UNSIGNED NOT NULL,
     `min_price` FLOAT NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE `tblSkinportData`(
 
 CREATE TABLE `tblSkinport_90days`(
     `id` INT UNSIGNED PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `market_hash_name` TINYTEXT NOT NULL,
+    `market_hash_name` VARCHAR(255) NOT NULL,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
@@ -25,7 +25,7 @@ CREATE TABLE `tblSkinport_90days`(
 
 CREATE TABLE `tblSkinport_30days`(
     `id` INT UNSIGNED PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `market_hash_name` TINYTEXT NOT NULL,
+    `market_hash_name` VARCHAR(255) NOT NULL,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
@@ -36,7 +36,7 @@ CREATE TABLE `tblSkinport_30days`(
 
 CREATE TABLE `tblSkinport_7days`(
     `id` INT UNSIGNED PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `market_hash_name` TINYTEXT NOT NULL,
+    `market_hash_name` VARCHAR(255) NOT NULL,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
@@ -47,7 +47,7 @@ CREATE TABLE `tblSkinport_7days`(
 
 CREATE TABLE `tblSkinport_24hours`(
     `id` INT UNSIGNED PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `market_hash_name` TINYTEXT NOT NULL,
+    `market_hash_name` VARCHAR(255) NOT NULL,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,

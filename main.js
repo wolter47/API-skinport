@@ -1,41 +1,14 @@
-import  { io } from "socket.io-client";
-import parser from "socket.io-msgpack-parser";
-import apiGet from './apiGet.js';
-const apiInstance = new apiGet(Date.now());
-const socket = io('wss://skinport.com', {
-  transports: ['websocket'],
-  parser,  
-});
+import APIHandler from './JS/API_handler.js';
+import DBHandler from './JS/DB_handler.js';
 
-// Listen to the Sale Feed
-socket.on('saleFeed', (result) => {
-    if (result.eventType = 'listed')
-    {
-        let count = 0;
-        var prevOutput = "";
-        var output = "";
-        for (let i = 0; i < result.sales.length; i++)
-        {
-            if(result.sales[i].salePrice/100 < 5 && result.sales[i].category == "Container")
-            {
-                output = `${result.sales[i].marketName} listed for ${result.sales[i].salePrice/100}`+
-                ` ${result.sales[i].currency} https://skinport.com/nl/item/${result.sales[i].url}/${result.sales[i].saleId}`;
+const apiInstance = new APIHandler(Date.now());
+const dbInstance= new DBHandler();
 
-                if(prevOutput = output)
-                {
-                    count ++;
-                }
+// initialize database connection
+dbInstance.connectDB();
 
-                prevOutput = output;
-            }
-        };
-        if(count  != 0)
-        {
-            console.log(count +"x "+ output);
-            apiInstance.salesHistory(result.marketHashName);
-        }
-    }
-});
-
-// Join Sale Feed with paramters.
-socket.emit('saleFeedJoin', {currency: 'EUR', locale: 'en', appid: 730})
+// connect to skinport websocket and listen to sale feed
+apiInstance.webSocketConnect();
+apiInstance.listenToSaleFeed();
+// start checking sales history every 37.5 seconds
+apiInstance.checkSalesHistory();
