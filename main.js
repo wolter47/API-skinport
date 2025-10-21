@@ -5,10 +5,10 @@ const apiInstance = new APIHandler(Date.now());
 const dbInstance= new DBHandler();
 
 // initialize database connection
-dbInstance.connectDB();
+await dbInstance.connectDB();
 
 // connect to skinport websocket and listen to sale feed
-apiInstance.webSocketConnect();
-apiInstance.listenToSaleFeed();
+await apiInstance.webSocketConnect();
+await apiInstance.listenToSaleFeed();
 // start checking sales history every 37.5 seconds
-apiInstance.checkSalesHistory();
+await apiInstance.checkSalesHistory();
