@@ -1,8 +1,8 @@
-import APIHandler from './JS/API_handler.js';
-import DBHandler from './JS/DB_handler.js';
+import API_Handler from './JS/API_handler.js';
+import DB_Handler from './JS/DB_handler.js';
 
-const apiInstance = new APIHandler(Date.now());
-const dbInstance= new DBHandler();
+const apiInstance = new API_Handler(Date.now());
+const dbInstance= new DB_Handler();
 
 // initialize database connection
 await dbInstance.connectDB();

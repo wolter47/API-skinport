@@ -6,7 +6,8 @@ let con = mysql.createConnection({
   password: "cs2password",
   database: `CS2-MARKET`
 });
-class DBHandler {
+
+class DB_Handler {
     constructor() {
         this.connection = con;
     }
@@ -24,6 +25,12 @@ class DBHandler {
             console.log(result);
         });
     }
+    async replaceData(tableName,columns, data) {
+        const query = `REPLACE INTO ${tableName}(${columns}) VALUES ?`;
+        con.query(query, [data], function (err, result) {
+            if (err) throw err;
+            console.log("Data inserted");
+        });
+    }
 }
-
-export default DBHandler;
+export default DB_Handler;

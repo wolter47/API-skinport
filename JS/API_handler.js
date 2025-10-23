@@ -1,7 +1,10 @@
 import  { io } from "socket.io-client";
 import parser from "socket.io-msgpack-parser";
+import DB_Handler from "./DB_handler.js";
 
-class API_handler {
+const dbInstance= new DB_Handler();
+
+class API_Handler {
     constructor(prevTime) {
         this.prevTime = prevTime;
         this.socket =io('wss://skinport.com', {
@@ -28,9 +31,10 @@ class API_handler {
                 });
             
                 const data = await response.json();
+                //dbInstance.replaceData('sales_history', data);
                 console.log(data);
             })();
-        }, 37500);
+        }, 40000);
     }
 
     async webSocketConnect(){
@@ -73,4 +77,4 @@ class API_handler {
     }
 }
 
-export default API_handler;
+export default API_Handler;
