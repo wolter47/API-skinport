@@ -10,5 +10,6 @@ await dbInstance.connectDB();
 // connect to skinport websocket and listen to sale feed
 await apiInstance.webSocketConnect();
 await apiInstance.listenToSaleFeed();
+
 // start checking sales history every 37.5 seconds
 await apiInstance.checkSalesHistory();
