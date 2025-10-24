@@ -11,5 +11,5 @@ await dbInstance.connectDB();
 await apiInstance.webSocketConnect();
 await apiInstance.listenToSaleFeed();
 
-// start checking sales history every 37.5 seconds
+// start checking sales history every 40 seconds
 await apiInstance.checkSalesHistory();

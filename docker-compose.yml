@@ -8,6 +8,6 @@ services:
       MYSQL_USER: cs2user
       MYSQL_PASSWORD: cs2password
     volumes:
-      - ./init:/docker-entrypoint-initdb.d
+      - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
     ports:
       - "3306:3306"

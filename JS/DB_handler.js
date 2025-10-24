@@ -25,12 +25,32 @@ class DB_Handler {
             console.log(result);
         });
     }
-    async replaceData(tableName,columns, data) {
-        const query = `REPLACE INTO ${tableName}(${columns}) VALUES ?`;
-        con.query(query, [data], function (err, result) {
-            if (err) throw err;
-            console.log("Data inserted");
-        });
+    replaceData(data) {
+        for (let i = 0; i < data.length; i++) {
+            const columns = `(market_hash_name, min, max, avg, median, volume)`;
+
+            const filtered = Object.fromEntries(
+                Object.entries(data[i]).filter(([key, value]) => value !== null && typeof value !== "string")
+            );
+
+            const tableNames = Object.keys(filtered); //get table names
+
+            tableNames.forEach((tableName) => {
+                const values = Object.values(filtered[tableName]);
+                const query = `REPLACE INTO tblSkinport_${tableName}${columns} VALUES ("${data[i].market_hash_name}", ${values[0]}, ${values[1]}, ${values[2]}, ${values[3]}, ${values[4]})`;
+                con.query(query, values, function (err) {
+                    if (err) throw err;
+                });
+            });
+
+            // for(let j = 0; j < tableNames.length; j++) {
+            //     const values = Object.values(filtered.tableNames[j]);
+            //     console.log(values);
+            //     const query = `REPLACE INTO tblSkinport_${tableNames[j]}${columns} VALUES ?`;
+            //     con.query(query, [values])
+            // }
+        }
+        console.log("Database updated with latest data from Skinport");
     }
 }
 export default DB_Handler;

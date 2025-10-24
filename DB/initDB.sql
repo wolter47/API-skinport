@@ -11,50 +11,40 @@ CREATE TABLE `tblSkinportData`(
     `median_price` FLOAT NOT NULL
 );
 
-CREATE TABLE `tblSkinport_90days`(
+CREATE TABLE `tblSkinport_last_90_days`(
     `market_hash_name` VARCHAR(255) NOT NULL PRIMARY KEY,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
     `median` FLOAT,
-    `volume` FLOAT NOT NULL,
-    FOREIGN KEY (`market_hash_name`) REFERENCES tblSkinportData(`market_hash_name`)
+    `volume` FLOAT NOT NULL
 );
 
-CREATE TABLE `tblSkinport_30days`(
+CREATE TABLE `tblSkinport_last_30_days`(
     `market_hash_name` VARCHAR(255) NOT NULL PRIMARY KEY,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
     `median` FLOAT,
-    `volume` FLOAT NOT NULL,
-    FOREIGN KEY (`market_hash_name`) REFERENCES tblSkinportData(`market_hash_name`)
+    `volume` FLOAT NOT NULL
 );
 
-CREATE TABLE `tblSkinport_7days`(
+CREATE TABLE `tblSkinport_last_7_days`(
     `market_hash_name` VARCHAR(255) NOT NULL PRIMARY KEY,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
     `median` FLOAT,
-    `volume` FLOAT NOT NULL,
-    FOREIGN KEY (`market_hash_name`) REFERENCES tblSkinportData(`market_hash_name`)
+    `volume` FLOAT NOT NULL
 );
 
-CREATE TABLE `tblSkinport_24hours`(
+CREATE TABLE `tblSkinport_last_24_hours`(
     `market_hash_name` VARCHAR(255) NOT NULL PRIMARY KEY,
     `min` FLOAT,
     `max` FLOAT,
     `avg` FLOAT,
     `median` FLOAT,
-    `volume` FLOAT NOT NULL,
-    FOREIGN KEY (`market_hash_name`) REFERENCES tblSkinportData(`market_hash_name`)
-);
-
-CREATE TABLE `tblTest`(
-    `name` VARCHAR(255) NOT NULL PRIMARY KEY,
-    `value` INT NOT NULL,
-    `test` FLOAT
+    `volume` FLOAT NOT NULL
 );
 
 -- Table for csfloat data

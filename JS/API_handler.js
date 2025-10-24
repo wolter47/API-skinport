@@ -11,17 +11,35 @@ class API_Handler {
           transports: ['websocket'],
           parser,  
         });
+        this.cases = [
+        "Gallery Case",
+        "Kilowatt Case",
+        "Revolution Case",
+        "Recoil Case",
+        "Dreams & Nightmares Case",
+        "Fracture Case",
+        "Snakebite Case",
+        "Fever Case",
+        "Clutch Case",
+        "Prisma Case",
+        "Horizon Case",
+        "Winter Offensive Weapon Case",
+        "Gamma Case",
+        "Spectrum Case",
+        "Glove Case",
+        "CS:GO Weapon Case",
+        "Operation Hydra Case"
+        ];
     }
     async checkSalesHistory(){
         setInterval(() => {
             const params = new URLSearchParams({
                 app_id: 730,
+                market_hash_name: this.cases.join(','),
                 currency: 'EUR',
             });
-            const time = Date.now();
 
             //get skinport data
-            this.prevTime = time;
             (async () => {
                 const response = await fetch(`https://api.skinport.com/v1/sales/history?${params}`, {
                     method: 'GET',
@@ -31,8 +49,7 @@ class API_Handler {
                 });
             
                 const data = await response.json();
-                //dbInstance.replaceData('sales_history', data);
-                console.log(data);
+                dbInstance.replaceData(data);
             })();
         }, 40000);
     }
