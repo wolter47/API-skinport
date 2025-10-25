@@ -1,5 +1,5 @@
-import API_Handler from './JS/API_handler.js';
-import DB_Handler from './JS/DB_handler.js';
+import API_Handler from './API_handler.js';
+import DB_Handler from './DB_handler.js';
 
 const apiInstance = new API_Handler(Date.now());
 const dbInstance= new DB_Handler();

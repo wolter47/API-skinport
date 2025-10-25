@@ -50,7 +50,6 @@ class DB_Handler {
             //     con.query(query, [values])
             // }
         }
-        console.log("Database updated with latest data from Skinport");
     }
 }
 export default DB_Handler;
