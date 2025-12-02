@@ -1,22 +1,31 @@
 services:
     db:
         image: mysql:8.0
-        container_name: cs2-market-db
+        container_name: ${DB_HOSTNAME}
         environment:
-            MYSQL_ROOT_PASSWORD: root
-            MYSQL_DATABASE: CS2-MARKET
-            MYSQL_USER: cs2user
-            MYSQL_PASSWORD: cs2password
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
         volumes:
             - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
         ports:
-            - "3307:3306"
+            - "${DB_PORT_EXTERNAL}:${DB_PORT_INTERNAL}"
+        healthcheck:
+            test: ["CMD-SHELL", "mysqladmin ping -u user -ppass -h localhost"]
+            interval: 2s
+            timeout: 0s
+            retries: 5
+
     node-app:
         image: node:18
         container_name: node-app
         working_dir: /usr/src/app
+        depends_on:
+            db:
+                condition: service_healthy
         volumes:
             - ./JS/:/usr/src/app
         command: sh -c "npm install && node main.js"
         ports:
-            - "3000:3000"
+            - "${NodeJS_PORT_EXTERNAL}:${NodeJS_PORT_INTERNAL}"
