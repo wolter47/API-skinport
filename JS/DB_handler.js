@@ -1,11 +1,12 @@
 import mysql from "mysql2";
+import dotenv from "dotenv";
 
 let con = mysql.createConnection({
-    host: "cs2-market-db",
-    port: 3306,
-    user: "cs2user",
-    password: "cs2password",
-    database: `CS2-MARKET`,
+    host: process.env.DB_HOSTNAME,
+    port: process.env.DB_PORT_INTERNAL,
+    user: process.env.MYSQL_USER,
+    password: process.env.MYSQL_PASSWORD,
+    database: process.env.MYSQL_DATABASE,
 });
 
 class DB_Handler {
