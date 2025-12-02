@@ -1,14 +1,22 @@
 services:
-  db:
-    image: mysql:8.0
-    container_name: cs2-market-db
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: CS2-MARKET
-      MYSQL_USER: cs2user
-      MYSQL_PASSWORD: cs2password
-    volumes:
-      - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
-    ports:
-      - "3306:3306"
-
+    db:
+        image: mysql:8.0
+        container_name: cs2-market-db
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: CS2-MARKET
+            MYSQL_USER: cs2user
+            MYSQL_PASSWORD: cs2password
+        volumes:
+            - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
+        ports:
+            - "3307:3306"
+    node-app:
+        image: node:18
+        container_name: node-app
+        working_dir: /usr/src/app
+        volumes:
+            - ./JS/:/usr/src/app
+        command: sh -c "npm install && node main.js"
+        ports:
+            - "3000:3000"

@@ -1,10 +1,11 @@
-import mysql from 'mysql2';
+import mysql from "mysql2";
 
 let con = mysql.createConnection({
-  host: "localhost",
-  user: "cs2user",
-  password: "cs2password",
-  database: `CS2-MARKET`
+    host: "cs2-market-db",
+    port: 3306,
+    user: "cs2user",
+    password: "cs2password",
+    database: `CS2-MARKET`,
 });
 
 class DB_Handler {
@@ -12,7 +13,7 @@ class DB_Handler {
         this.connection = con;
     }
     async connectDB() {
-        con.connect(function(err) {
+        con.connect(function (err) {
             console.log("Connecting to database...");
             if (err) throw err;
             console.log("Connected to database");
@@ -30,7 +31,10 @@ class DB_Handler {
             const columns = `(market_hash_name, min, max, avg, median, volume)`;
 
             const filtered = Object.fromEntries(
-                Object.entries(data[i]).filter(([key, value]) => value !== null && typeof value !== "string")
+                Object.entries(data[i]).filter(
+                    ([key, value]) =>
+                        value !== null && typeof value !== "string"
+                )
             );
 
             const tableNames = Object.keys(filtered); //get table names
