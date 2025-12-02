@@ -3,6 +3,7 @@
     "type": "module",
     "dependencies": {
         "mysql2": "^3.15.2",
+        "request": "^2.88.2",
         "socket.io": "^4.8.1",
         "socket.io-client": "^4.8.1",
         "socket.io-msgpack-parser": "^3.0.2"

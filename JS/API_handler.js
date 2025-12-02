@@ -1,8 +1,10 @@
 import { io } from "socket.io-client";
 import parser from "socket.io-msgpack-parser";
+import pkg from "request";
 import DB_Handler from "./DB_handler.js";
 
 const dbInstance = new DB_Handler();
+const post = pkg;
 
 class API_Handler {
     constructor() {
@@ -63,7 +65,6 @@ class API_Handler {
         });
     }
     async listenToSaleFeed() {
-        // Listen to the Sale Feed
         this.socket.on("saleFeed", (result) => {
             if ((result.eventType = "listed")) {
                 let count = 0;
@@ -87,8 +88,25 @@ class API_Handler {
                         prevOutput = output;
                     }
                 }
+
+                const json = {
+                    market_hash_name: result.sales[0].marketName,
+                    price: result.sales[0].salePrice / 100,
+                    link: `https://skinport.com/nl/item/${result.sales[0].url}/${result.sales[0].saleId}`,
+                };
+
                 if (count != 0) {
                     console.log(count + "x " + output);
+                    try {
+                        const res = post({
+                            url: "http://host.docker.internal:5000/api/socket-listener",
+                            method: "POST", // explicitly POST
+                            json: json, // automatically sets Content-Type: application/json
+                        });
+                    } catch (err) {
+                        console.log(err);
+                        console.log("is the flask server running ?");
+                    }
                 }
             }
         });
