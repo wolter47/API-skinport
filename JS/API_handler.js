@@ -70,7 +70,7 @@ class API_Handler {
     }
     async listenToSaleFeed() {
         console.log("listening to salesfeed..");
-        this.socket.on("saleFeed", (result) => {
+        this.socket.on("saleFeed", async (result) => {
             if ((result.eventType = "listed")) {
                 let count = 0;
                 var prevOutput = "";
@@ -103,7 +103,7 @@ class API_Handler {
                 if (count != 0) {
                     console.log(count + "x " + output);
                     try {
-                        const res = post({
+                        const res = await post({
                             url: "http://host.docker.internal:5000/api/socket-listener",
                             method: "POST", // explicitly POST
                             json: json, // automatically sets Content-Type: application/json
