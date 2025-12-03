@@ -1,6 +1,8 @@
 import mysql from "mysql2";
 import dotenv from "dotenv";
 
+dotenv.config({ path: "../.env" });
+
 let con = mysql.createConnection({
     host: process.env.DB_HOSTNAME,
     port: process.env.DB_PORT_INTERNAL,
@@ -14,15 +16,23 @@ class DB_Handler {
         this.connection = con;
     }
     async connectDB() {
-        con.connect(function (err) {
+        return new Promise((resolve, reject) => {
             console.log("Connecting to database...");
-            if (err) throw err;
-            console.log("Connected to database");
+
+            con.connect((err) => {
+                if (err) {
+                    console.error("Database error:", err);
+                    return reject(err);
+                }
+
+                console.log("Connected to database");
+                resolve();
+            });
         });
     }
     async viewTable(tableName) {
-        const query = `SELECT * FROM ??`;
-        con.query(query, [tableName], function (err, result, fields) {
+        const query = `SELECT * FROM ${tableName}`;
+        con.query(query, function (err, result, fields) {
             if (err) throw err;
             console.log(result);
         });
@@ -55,6 +65,7 @@ class DB_Handler {
             //     con.query(query, [values])
             // }
         }
+        console.log("data replaced");
     }
 }
 export default DB_Handler;

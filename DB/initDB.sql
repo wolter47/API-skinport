@@ -1,8 +1,10 @@
+-- Create database if not exists
 CREATE DATABASE IF NOT EXISTS `CS2-MARKET`;
 USE `CS2-MARKET`;
 
-CREATE TABLE `tblSkinportData`(
-    `market_hash_name` VARCHAR(255) NOT NULL UNIQUE PRIMARY KEY,
+-- Create table
+CREATE TABLE `tblSkinportData` (
+    `market_hash_name` VARCHAR(255) NOT NULL PRIMARY KEY,
     `suggested_price` FLOAT NOT NULL,
     `quantity` INT UNSIGNED NOT NULL,
     `min_price` FLOAT NOT NULL,

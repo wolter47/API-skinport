@@ -2,9 +2,12 @@ import { io } from "socket.io-client";
 import parser from "socket.io-msgpack-parser";
 import pkg from "request";
 import DB_Handler from "./DB_handler.js";
+import dotenv from "dotenv";
 
 const dbInstance = new DB_Handler();
 const post = pkg;
+
+dotenv.config({ path: "../.env" });
 
 class API_Handler {
     constructor() {
@@ -12,27 +15,24 @@ class API_Handler {
             transports: ["websocket"],
             parser,
         });
-        this.cases = [
-            "Gallery Case",
-            "Kilowatt Case",
-            "Revolution Case",
-            "Recoil Case",
-            "Dreams & Nightmares Case",
-            "Fracture Case",
-            "Snakebite Case",
-            "Fever Case",
-            "Clutch Case",
-            "Prisma Case",
-            "Horizon Case",
-            "Winter Offensive Weapon Case",
-            "Gamma Case",
-            "Spectrum Case",
-            "Glove Case",
-            "CS:GO Weapon Case",
-            "Operation Hydra Case",
-        ];
+        this.cases = process.env.ACCEPTED_ITEMS;
     }
+
+    async startCheckSalesHistory() {
+        return new Promise((resolve, reject) => {
+            console.log(this.cases);
+            // Simulate async startup (e.g., connecting to socket)
+
+            this.checkSalesHistory();
+
+            // Resolve the promise only once — first time
+            resolve();
+        });
+    }
+
     async checkSalesHistory() {
+        console.log("checking sales history...");
+        let succes = false;
         setInterval(() => {
             const params = new URLSearchParams({
                 app_id: 730,
@@ -59,12 +59,16 @@ class API_Handler {
     }
 
     async webSocketConnect() {
-        console.log("Connecting to Skinport...");
-        this.socket.on("connect", () => {
-            console.log("Connected to Skinport");
+        return new Promise((resolve, reject) => {
+            console.log("Connecting to Skinport...");
+            this.socket.on("connect", () => {
+                console.log("Connected to Skinport");
+                resolve();
+            });
         });
     }
     async listenToSaleFeed() {
+        console.log("listening to salesfeed..");
         this.socket.on("saleFeed", (result) => {
             if ((result.eventType = "listed")) {
                 let count = 0;

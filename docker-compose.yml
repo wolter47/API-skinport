@@ -12,9 +12,13 @@ services:
         ports:
             - "${DB_PORT_EXTERNAL}:${DB_PORT_INTERNAL}"
         healthcheck:
-            test: ["CMD-SHELL", "mysqladmin ping -u user -ppass -h localhost"]
-            interval: 2s
-            timeout: 0s
+            test:
+                [
+                    "CMD-SHELL",
+                    "mysqladmin ping -u ${MYSQL_USER} -p${MYSQL_PASSWORD} -h localhost",
+                ]
+            interval: 5s
+            timeout: 5s
             retries: 5
 
     node-app:
@@ -25,7 +29,8 @@ services:
             db:
                 condition: service_healthy
         volumes:
-            - ./JS/:/usr/src/app
+            - ./JS:/usr/src/app
+            - ./.env:/usr/src/.env
         command: sh -c "npm install && node main.js"
         ports:
             - "${NodeJS_PORT_EXTERNAL}:${NodeJS_PORT_INTERNAL}"
