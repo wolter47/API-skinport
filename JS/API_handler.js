@@ -15,47 +15,48 @@ class API_Handler {
             transports: ["websocket"],
             parser,
         });
-        this.cases = process.env.ACCEPTED_ITEMS;
+        this.cases = JSON.parse(process.env.ACCEPTED_ITEMS);
     }
 
     async startCheckSalesHistory() {
         return new Promise((resolve, reject) => {
-            console.log(this.cases);
-            // Simulate async startup (e.g., connecting to socket)
+            // Run first time after delay
+            setTimeout(() => {
+                this.checkSalesHistory();
+                resolve(); // resolve after first successful run
+            }, 40000);
 
-            this.checkSalesHistory();
-
-            // Resolve the promise only once — first time
-            resolve();
+            // Continue every 40 seconds forever
+            setInterval(() => {
+                this.checkSalesHistory();
+            }, 40000);
         });
     }
 
     async checkSalesHistory() {
         console.log("checking sales history...");
         let succes = false;
-        setInterval(() => {
-            const params = new URLSearchParams({
-                app_id: 730,
-                market_hash_name: this.cases.join(","),
-                currency: "EUR",
-            });
+        const params = new URLSearchParams({
+            app_id: 730,
+            market_hash_name: this.cases.join(","),
+            currency: "EUR",
+        });
 
-            //get skinport data
-            (async () => {
-                const response = await fetch(
-                    `https://api.skinport.com/v1/sales/history?${params}`,
-                    {
-                        method: "GET",
-                        headers: {
-                            "Accept-Encoding": "br",
-                        },
-                    }
-                );
+        //get skinport data
+        (async () => {
+            const response = await fetch(
+                `https://api.skinport.com/v1/sales/history?${params}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept-Encoding": "br",
+                    },
+                }
+            );
 
-                const data = await response.json();
-                dbInstance.replaceData(data);
-            })();
-        }, 40000);
+            const data = await response.json();
+            dbInstance.replaceData(data);
+        })();
     }
 
     async webSocketConnect() {
