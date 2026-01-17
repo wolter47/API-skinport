@@ -19,6 +19,7 @@ class API_Handler {
     }
 
     async startCheckSalesHistory() {
+        console.log("checking sales history");
         return new Promise((resolve, reject) => {
             // Run first time after delay
             setTimeout(() => {
@@ -102,16 +103,9 @@ class API_Handler {
 
                 if (count != 0) {
                     console.log(count + "x " + output);
-                    try {
-                        const res = await post({
-                            url: "http://host.docker.internal:5000/api/socket-listener",
-                            method: "POST", // explicitly POST
-                            json: json, // automatically sets Content-Type: application/json
-                        });
-                    } catch (err) {
-                        console.log(err);
-                        console.log("is the flask server running ?");
-                    }
+
+                    const res = await this.postToFlaskAPI({json});
+                    console.log(res);
                 }
             }
         });
@@ -121,6 +115,19 @@ class API_Handler {
             locale: "en",
             appid: 730,
         });
+    }
+    async postToFlaskAPI(body){
+        try {
+            return res = await post({                        
+                        uri: "http://host.docker.internal:5000/api/socket-listener",
+                        method: "POST", // explicitly POST
+                        json:body
+                    });
+        }
+        catch (err) {
+            console.log("\nError when sending data to flask api endpoint \n"+err);
+            return err;
+        }
     }
 }
 

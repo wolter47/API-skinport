@@ -2,7 +2,7 @@ import os
 import mysql.connector
 from dotenv import load_dotenv
 
-load_dotenv("../.env")
+load_dotenv("./.env")
 
 dbInstance = mysql.connector.connect(
     host = "localhost",
