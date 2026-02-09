@@ -10,7 +10,7 @@ def hello_world():
 
 @app.route("/api/socket-listener",methods=["POST"])
 def POST_socket_listener():
-    socket_data.append(request.get_json())
+    socket_data.append(request.get_json()["json"])
     return "200"
 
 if __name__ == "__main__":
