@@ -52,7 +52,7 @@ class API_Handler {
                     headers: {
                         "Accept-Encoding": "br",
                     },
-                }
+                },
             );
 
             const data = await response.json();
@@ -104,7 +104,7 @@ class API_Handler {
                 if (count != 0) {
                     console.log(count + "x " + output);
 
-                    const res = await this.postToFlaskAPI({json});
+                    const res = await this.postToFlaskAPI({ json });
                     console.log(res);
                 }
             }
@@ -116,17 +116,16 @@ class API_Handler {
             appid: 730,
         });
     }
-    async postToFlaskAPI(body){
+    async postToFlaskAPI(body) {
         try {
-            return res = await post({                        
-                        uri: "http://host.docker.internal:5000/api/socket-listener",
-                        method: "POST", // explicitly POST
-                        json:body
-                    });
-        }
-        catch (err) {
-            console.log("\nError when sending data to flask api endpoint \n"+err);
-            return err;
+            const res = await request.post({
+                uri: "http://host.docker.internal:5000/api/socket-listener",
+                json: body,
+            });
+
+            return res;
+        } catch (err) {
+            return `Flask API is down or unreachable: ${err.message || err}`;
         }
     }
 }
