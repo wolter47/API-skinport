@@ -96,6 +96,7 @@ class API_Handler {
                 const json = {
                     market_hash_name: result.sales[0].marketName,
                     price: result.sales[0].salePrice / 100,
+                    time: new Date().toISOString(),
                     link: `https://skinport.com/nl/item/${result.sales[0].url}/${result.sales[0].saleId}`,
                 };
 
