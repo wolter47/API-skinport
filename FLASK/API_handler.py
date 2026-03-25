@@ -12,7 +12,9 @@ def hello_world():
 
 @app.route("/api/socket",methods=["POST"])
 def POST_socket_listener():
-    items.append(request.get_json()["market_hash_name"])
+    data = request.get_json()["json"]
+    print(data)
+    items.append(data["market_hash_name"])
     return "200"
 
 if __name__ == "__main__":
