@@ -1,11 +1,9 @@
 import { io } from "socket.io-client";
 import parser from "socket.io-msgpack-parser";
-import pkg from "request";
 import DB_Handler from "./DB_handler.js";
 import dotenv from "dotenv";
 
 const dbInstance = new DB_Handler();
-const post = pkg;
 
 dotenv.config({ path: "../.env" });
 
@@ -105,7 +103,6 @@ class API_Handler {
                     console.log(count + "x " + output);
 
                     const res = await this.postToFlaskAPI({ json });
-                    console.log(res);
                 }
             }
         });
@@ -118,14 +115,20 @@ class API_Handler {
     }
     async postToFlaskAPI(body) {
         try {
-            const res = await request.post({
-                uri: "http://host.docker.internal:5000/api/socket-listener",
-                json: body,
-            });
+            const res = await fetch(
+                "http://host.docker.internal:5000/api/socket",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(body),
+                },
+            );
 
             return res;
         } catch (err) {
-            return `Flask API is down or unreachable: ${err.message || err}`;
+            return `Flask API is down or unreachable: ${err}`;
         }
     }
 }
