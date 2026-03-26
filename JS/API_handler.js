@@ -77,7 +77,7 @@ class API_Handler {
                 for (let i = 0; i < result.sales.length; i++) {
                     if (
                         result.sales[i].salePrice / 100 < 5 &&
-                        result.sales[i].category == "Container"
+                        this.cases.includes(result.sales[i].marketHashName)
                     ) {
                         output =
                             `${result.sales[i].marketName} listed for ${
@@ -103,7 +103,7 @@ class API_Handler {
                 if (count != 0) {
                     console.log(count + "x " + output);
 
-                    const res = await this.postToFlaskAPI({ json });
+                    await this.postToFlaskAPI({ json });
                 }
             }
         });
