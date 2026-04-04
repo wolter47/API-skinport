@@ -1,5 +1,5 @@
-from flask import Flask, request, render_template
-
+from flask import Flask, request, render_template, jsonify
+from price_analyzer import calculate_profit_rating
 
 # http://localhost:5000
 app = Flask(__name__)
@@ -12,10 +12,19 @@ def hello_world():
 
 @app.route("/api/socket",methods=["POST"])
 def POST_socket_listener():
-    data = request.get_json()["json"]
-    print(data)
-    items.append(data["market_hash_name"])
-    return "200"
+    data = request.get_json([])
+    
+    items.append(calculate_profit_rating(
+        market_hash_name=data["market_hash_name"],
+        price=data["price"],
+        link=data["link"]
+    ))
+
+
+    return jsonify({
+        "status": "success",
+        "message": "Request received"
+    }), 200
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

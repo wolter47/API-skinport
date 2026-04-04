@@ -103,7 +103,7 @@ class API_Handler {
                 if (count != 0) {
                     console.log(count + "x " + output);
 
-                    await this.postToFlaskAPI({ json });
+                    await this.postToFlaskAPI(json);
                 }
             }
         });
@@ -115,6 +115,7 @@ class API_Handler {
         });
     }
     async postToFlaskAPI(body) {
+        console.log(body);
         try {
             const res = await fetch(
                 "http://host.docker.internal:5000/api/socket",
@@ -123,7 +124,7 @@ class API_Handler {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify(body),
+                    body: body,
                 },
             );
 

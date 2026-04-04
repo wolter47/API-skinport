@@ -1,0 +1,30 @@
+$kind: http-request
+name: POST_item_price_time_link
+url: http://localhost:5000/api/socket
+method: POST
+body:
+  type: json
+  content: "\r
+
+    {\r
+
+    \  \"market_hash_name\": \"Prisma Case\",\r
+
+    \  \"price\": 1.22,\r
+
+    \  \"time\": \"2026-04-04T14:40:17.747Z\",\r
+
+    \  \"link\": \"https://skinport.com/nl/item/prisma-case/74499169\"\r
+
+    \r
+
+    }"
+settings:
+  disabledSystemHeaders:
+    - content-length
+    - host
+    - accept
+    - user-agent
+    - accept-encoding
+    - connection
+order: 1775314075313
