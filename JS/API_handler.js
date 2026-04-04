@@ -75,10 +75,7 @@ class API_Handler {
                 var prevOutput = "";
                 var output = "";
                 for (let i = 0; i < result.sales.length; i++) {
-                    if (
-                        result.sales[i].salePrice / 100 < 5 &&
-                        this.cases.includes(result.sales[i].marketHashName)
-                    ) {
+                    if (this.cases.includes(result.sales[i].marketHashName)) {
                         output =
                             `${result.sales[i].marketName} listed for ${
                                 result.sales[i].salePrice / 100
