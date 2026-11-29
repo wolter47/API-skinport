@@ -4,8 +4,261 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Skinport Sniper</title>
+        <link rel="stylesheet" href="../static/styles.css" />
     </head>
     <body>
-        <div>current scans: {{ Cases }}</div>
+        <header class="topbar">
+            <div class="brand">
+                <span class="pulse" aria-hidden="true"></span>
+                <h1>Skinport Sniper</h1>
+            </div>
+            <div class="topbar__right">
+                <label class="toggle">
+                    <input type="checkbox" id="auto" />
+                    <span>Auto-refresh 10s</span>
+                </label>
+                <span class="stamp" id="stamp"></span>
+            </div>
+        </header>
+
+        <section class="tiles" aria-label="Summary">
+            <div class="tile">
+                <span class="tile__label">Scans</span>
+                <span class="tile__value" id="kpi-count">0</span>
+            </div>
+            <div class="tile tile--accent">
+                <span class="tile__label">Worth sniping</span>
+                <span class="tile__value" id="kpi-good">0</span>
+                <span class="tile__note">margin ≥ 15%</span>
+            </div>
+            <div class="tile">
+                <span class="tile__label">Best margin</span>
+                <span class="tile__value" id="kpi-best">—</span>
+            </div>
+            <div class="tile">
+                <span class="tile__label">Profit on table</span>
+                <span class="tile__value" id="kpi-profit">—</span>
+            </div>
+        </section>
+
+        <section class="controls">
+            <input
+                type="search"
+                id="q"
+                class="search"
+                placeholder="Filter by item name…"
+                autocomplete="off"
+            />
+            <div class="chips" role="group" aria-label="Minimum margin">
+                <button class="chip is-on" data-min="-999">All</button>
+                <button class="chip" data-min="5">≥ 5%</button>
+                <button class="chip" data-min="15">≥ 15%</button>
+                <button class="chip" data-min="30">≥ 30%</button>
+            </div>
+            <label class="sort">
+                Sort
+                <select id="sort">
+                    <option value="margin">Margin</option>
+                    <option value="profit">Profit €</option>
+                    <option value="price">Price</option>
+                    <option value="new">Newest</option>
+                </select>
+            </label>
+        </section>
+
+        <main>
+            <table class="snipes">
+                <caption class="sr-only">
+                    Detected listings with profit rating
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="th-tier">Rating</th>
+                        <th scope="col">Item</th>
+                        <th scope="col" class="num">Ask</th>
+                        <th scope="col" class="num">Reference</th>
+                        <th scope="col" class="num">Profit</th>
+                        <th scope="col" class="th-margin">Margin</th>
+                        <th scope="col"><span class="sr-only">Open</span></th>
+                    </tr>
+                </thead>
+                <tbody id="rows">
+                    {% for item in Cases | reverse %} {% set price = item.price
+                    | default(0) | float %} {% set ref = item.suggested_price |
+                    default(0) | float %} {% set profit = item.profit |
+                    default(ref - price, true) | float %} {% set pct =
+                    item.profit_pct | default(((profit / price * 100) if price
+                    else 0), true) | float %} {% set tier = 'good' if pct >= 30
+                    else 'warning' if pct >= 15 else 'serious' if pct >= 5 else
+                    'critical' %} {% set meta = {'good': ('S', 'Great'),
+                    'warning': ('A', 'Good'), 'serious': ('B', 'Thin'),
+                    'critical':('C', 'Skip')}[tier] %} {% set fill = 0 if pct <
+                    0 else (100 if pct > 100 else pct) %}
+                    <tr
+                        class="row row--{{ tier }}"
+                        data-name="{{ item.market_hash_name | default('') | lower }}"
+                        data-margin="{{ '%.4f' | format(pct) }}"
+                        data-profit="{{ '%.4f' | format(profit) }}"
+                        data-price="{{ '%.4f' | format(price) }}"
+                        data-new="{{ loop.revindex }}"
+                    >
+                        <td class="c-tier">
+                            <span class="tier">
+                                <span class="tier__key" aria-hidden="true"
+                                    >{{ meta[0] }}</span
+                                >
+                                {{ meta[1] }}
+                            </span>
+                        </td>
+                        <td class="c-name">
+                            <span
+                                class="name"
+                                title="{{ item.market_hash_name | default('Unknown item') }}"
+                            >
+                                {{ item.market_hash_name | default('Unknown
+                                item') }}
+                            </span>
+                        </td>
+                        <td class="num strong">
+                            €{{ '%.2f' | format(price) }}
+                        </td>
+                        <td class="num muted">€{{ '%.2f' | format(ref) }}</td>
+                        <td class="num {{ 'gain' if profit > 0 else 'loss' }}">
+                            {{ '+' if profit > 0 else '' }}€{{ '%.2f' |
+                            format(profit) }}
+                        </td>
+                        <td class="c-margin">
+                            <span class="pct"
+                                >{{ '+' if pct > 0 else '' }}{{ '%.1f' |
+                                format(pct) }}%</span
+                            >
+                            <span class="meter"
+                                ><span class="meter__fill"></span
+                            ></span>
+                        </td>
+                        <td class="c-go">
+                            <a
+                                class="btn"
+                                href="{{ item.link | default('#') }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >Open</a
+                            >
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="empty" id="empty" hidden>
+                Nothing matches — waiting on the socket.
+            </p>
+        </main>
+
+        <script>
+            (function () {
+                const tbody = document.getElementById("rows");
+                const rows = Array.from(tbody.querySelectorAll(".row"));
+                const q = document.getElementById("q");
+                const sort = document.getElementById("sort");
+                const chips = Array.from(document.querySelectorAll(".chip"));
+                const empty = document.getElementById("empty");
+                const num = (el, k) => parseFloat(el.dataset[k]) || 0;
+                let min = -999;
+
+                const money = (v) =>
+                    (v < 0 ? "-€" : "€") + Math.abs(v).toFixed(2);
+
+                function apply() {
+                    const term = q.value.trim().toLowerCase();
+                    const shown = [];
+
+                    rows.forEach((r) => {
+                        const hit =
+                            (!term || r.dataset.name.includes(term)) &&
+                            num(r, "margin") >= min;
+                        r.hidden = !hit;
+                        if (hit) shown.push(r);
+                    });
+
+                    const key = sort.value === "new" ? "new" : sort.value;
+                    shown.sort((a, b) => num(b, key) - num(a, key));
+                    shown.forEach((r) => tbody.appendChild(r));
+
+                    empty.hidden = shown.length > 0;
+                    document.getElementById("kpi-count").textContent =
+                        shown.length;
+                    document.getElementById("kpi-good").textContent =
+                        shown.filter((r) => num(r, "margin") >= 15).length;
+                    document.getElementById("kpi-best").textContent =
+                        shown.length
+                            ? num(
+                                  shown.reduce((m, r) =>
+                                      num(r, "margin") > num(m, "margin")
+                                          ? r
+                                          : m,
+                                  ),
+                                  "margin",
+                              ).toFixed(1) + "%"
+                            : "—";
+                    document.getElementById("kpi-profit").textContent =
+                        shown.length
+                            ? money(
+                                  shown.reduce(
+                                      (s, r) => s + num(r, "profit"),
+                                      0,
+                                  ),
+                              )
+                            : "—";
+                }
+
+                q.addEventListener("input", apply);
+                sort.addEventListener("change", apply);
+                chips.forEach((c) =>
+                    c.addEventListener("click", () => {
+                        chips.forEach((x) =>
+                            x.classList.toggle("is-on", x === c),
+                        );
+                        min = parseFloat(c.dataset.min);
+                        apply();
+                    }),
+                );
+
+                const auto = document.getElementById("auto");
+                let timer = null;
+
+                function setAuto(on) {
+                    clearInterval(timer);
+                    timer = on
+                        ? setInterval(() => location.reload(), 10000)
+                        : null;
+                    try {
+                        localStorage.setItem("sniper:auto", on ? "1" : "0");
+                    } catch (e) {
+                        /* storage blocked */
+                    }
+                }
+
+                try {
+                    auto.checked = localStorage.getItem("sniper:auto") === "1";
+                } catch (e) {
+                    /* storage blocked */
+                }
+                auto.addEventListener("change", (e) =>
+                    setAuto(e.target.checked),
+                );
+                setAuto(auto.checked);
+                document.getElementById("stamp").textContent =
+                    "loaded " + new Date().toLocaleTimeString();
+
+                rows.forEach((r) => {
+                    const bar = r.querySelector(".meter__fill");
+                    if (bar)
+                        bar.style.width =
+                            Math.max(0, Math.min(100, num(r, "margin"))) + "%";
+                });
+
+                apply();
+            })();
+        </script>
     </body>
 </html>

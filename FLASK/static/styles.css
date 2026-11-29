@@ -1,0 +1,454 @@
+:root {
+    color-scheme: dark;
+    --plane: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #202020;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --hair: #303030;
+    --baseline: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+
+    --good: #0aac23;
+    --warning: #fbb315;
+    --serious: #f18a59;
+    --critical: #dc3c3d;
+    --gain: #53c556;
+
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0 20px 64px;
+    background: var(--plane);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--hair);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--good) 60%, transparent);
+    animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+    70% {
+        box-shadow: 0 0 0 7px transparent;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+.topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--ink-2);
+    font-size: 12px;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+.toggle input {
+    accent-color: var(--gain);
+}
+.stamp {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stat tiles ---------- */
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.tile--accent {
+    box-shadow: inset 3px 0 0 var(--good);
+}
+
+.tile__label {
+    color: var(--ink-2);
+    font-size: 12px;
+}
+
+.tile__value {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.tile__note {
+    color: var(--ink-2);
+    font-size: 11px;
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.search {
+    flex: 1 1 240px;
+    min-width: 200px;
+    padding: 9px 12px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--hair);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.search:focus-visible,
+.chip:focus-visible,
+select:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--gain);
+    outline-offset: 2px;
+}
+
+.chips {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    background: var(--surface);
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+}
+
+.chip {
+    padding: 6px 12px;
+    background: none;
+    color: var(--ink-2);
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.chip:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+}
+
+.chip.is-on {
+    background: var(--surface-2);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.sort {
+    color: var(--ink-2);
+    font-size: 12px;
+}
+
+.sort select {
+    margin-left: 6px;
+    padding: 8px 10px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--hair);
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* ---------- table ---------- */
+
+.snipes {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+}
+
+.snipes thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 12px;
+    background: var(--plane);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    border-bottom: 1px solid var(--hair);
+}
+
+.snipes th.num,
+.snipes td.num {
+    text-align: right;
+}
+.th-tier {
+    width: 104px;
+}
+.th-margin {
+    width: 170px;
+}
+
+.row > td {
+    padding: 11px 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.row > td:first-child {
+    border-left: 1px solid var(--border);
+    border-radius: 9px 0 0 9px;
+    box-shadow: inset 3px 0 0 var(--tier-color);
+}
+
+.row > td:last-child {
+    border-right: 1px solid var(--border);
+    border-radius: 0 9px 9px 0;
+}
+
+.row:hover > td {
+    background: var(--surface-2);
+}
+
+.row--good {
+    --tier-color: var(--good);
+}
+.row--warning {
+    --tier-color: var(--warning);
+}
+.row--serious {
+    --tier-color: var(--serious);
+}
+.row--critical {
+    --tier-color: var(--critical);
+}
+
+/* rating badge: letter + word, so the tier never rides on colour alone */
+.tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tier__key {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--tier-color);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.row--warning .tier__key {
+    color: #0b0b0b;
+}
+
+.c-name {
+    max-width: 1px;
+} /* lets the ellipsis kick in */
+
+.name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.strong {
+    font-weight: 600;
+}
+.muted {
+    color: var(--ink-2);
+}
+.gain {
+    color: var(--gain);
+    font-weight: 600;
+}
+.loss {
+    color: var(--critical);
+    font-weight: 600;
+}
+
+/* ---------- margin meter ---------- */
+
+.c-margin {
+    white-space: nowrap;
+}
+
+.pct {
+    display: block;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.meter {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--tier-color) 22%, var(--surface));
+    overflow: hidden;
+}
+
+.meter__fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 999px;
+    background: var(--tier-color);
+}
+
+/* ---------- open button ---------- */
+
+.btn {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--hair);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    border-color: var(--baseline);
+    background: #262626;
+}
+
+.row--good .btn {
+    background: var(--good);
+    border-color: var(--good);
+    color: #ffffff;
+}
+
+.row--good .btn:hover {
+    filter: brightness(1.12);
+}
+
+.empty {
+    padding: 36px 0;
+    color: var(--ink-2);
+    text-align: center;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 760px) {
+    .snipes thead {
+        display: none;
+    }
+    .row {
+        display: block;
+    }
+
+    .row > td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        border: 0;
+        border-radius: 0;
+        padding: 7px 12px;
+    }
+
+    .row > td:first-child {
+        border-radius: 9px 9px 0 0;
+        border-top: 1px solid var(--border);
+        padding-top: 11px;
+    }
+
+    .row > td:last-child {
+        border-radius: 0 0 9px 9px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 11px;
+    }
+
+    .c-name {
+        max-width: none;
+    }
+    .c-margin {
+        display: block;
+    }
+}
