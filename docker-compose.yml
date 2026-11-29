@@ -67,10 +67,10 @@ services:
         labels:
             traefik.enable: true
             traefik.docker.network: proxy
-            traefik.http.routers.flask.rule: "Host(`skinport.localhost`)"
-            traefik.http.routers.flask.entrypoints: "websecure"
-            traefik.http.routers.flask.tls: true
-            traefik.http.services.flask.loadbalancer.server.port: 5000
+            traefik.http.routers.skinport-web.rule: "Host(`skinport-web.localhost`)"
+            traefik.http.routers.skinport-web.entrypoints: "websecure"
+            traefik.http.routers.skinport-web.tls: true
+            traefik.http.services.skinport-web.loadbalancer.server.port: 5000
             stack: skinport
 networks:
     dbnet:
