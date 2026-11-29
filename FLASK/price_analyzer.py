@@ -94,10 +94,22 @@ def calculate_profit_rating(market_hash_name, price, link):
 
     rating = round(clamp(rating / 100) * 100, 2)
 
+    discount_pct = ((fair_price - price) / fair_price * 100) if fair_price else 0.0
+
     return {
         "market_hash_name": market_hash_name,
         "link": link,
-        "rating": rating
+        "price": price,
+        "rating": rating,
+        "fair_price": round(fair_price, 2),
+        "discount_pct": round(discount_pct, 1),
+        "scores": {
+            "discount": round(discount_score * 100, 1),
+            "trend": round(trend_score * 100, 1),
+            "volatility": round(volatility_score * 100, 1),
+            "liquidity": round(liquidity_score * 100, 1),
+            "crash": round(crash_score * 100, 1),
+        },
     }
 
 

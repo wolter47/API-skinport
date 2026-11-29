@@ -8,7 +8,7 @@ items = []
 
 @app.route("/")
 def dashboard():
-    return render_template("index.html", Cases=items)
+    return render_template("index.html", Items=items)
 
 @app.route("/api/socket",methods=["POST"])
 def POST_socket_listener():
