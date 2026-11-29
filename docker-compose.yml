@@ -65,7 +65,7 @@ services:
         labels:
             - traefik.enable=true
             - traefik.docker.network=proxy
-            - traefik.http.routers.flask.rule=Host(`flask.localhost`)
+            - traefik.http.routers.flask.rule=Host(`skinport.localhost`)
             - traefik.http.routers.flask.entrypoints=web
             - traefik.http.services.flask.loadbalancer.server.port=5000
 networks:
