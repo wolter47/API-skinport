@@ -44,8 +44,8 @@ class DB_Handler {
             const filtered = Object.fromEntries(
                 Object.entries(data[i]).filter(
                     ([key, value]) =>
-                        value !== null && typeof value !== "string"
-                )
+                        value !== null && typeof value !== "string",
+                ),
             );
 
             const tableNames = Object.keys(filtered); //get table names
@@ -65,7 +65,6 @@ class DB_Handler {
             //     con.query(query, [values])
             // }
         }
-        console.log("data replaced");
     }
 }
 export default DB_Handler;

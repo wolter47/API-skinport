@@ -44,7 +44,6 @@ class API_Handler {
     }
 
     async checkSalesHistory() {
-        console.log("checking sales history...");
         let succes = false;
         const params = new URLSearchParams({
             app_id: 730,
