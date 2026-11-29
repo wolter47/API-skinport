@@ -9,6 +9,7 @@ services:
             MYSQL_PASSWORD: ${MYSQL_PASSWORD}
         volumes:
             - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
+            - skinport_db_data:/var/lib/mysql
         ports:
             - "${DB_PORT_EXTERNAL}:${DB_PORT_INTERNAL}"
         healthcheck:
@@ -23,17 +24,14 @@ services:
 
     node-app:
         image: node:18
-        container_name: ${NodeJS_HOSTNAME}
+        container_name: ${NODEJS_HOSTNAME}
         working_dir: /usr/src/app
         depends_on:
             db:
                 condition: service_healthy
         volumes:
             - ./JS:/usr/src/app
-            - ./.env:/usr/src/.env
         command: sh -c "npm install && node main.js"
-        ports:
-            - "${NodeJS_PORT_EXTERNAL}:${NodeJS_PORT_INTERNAL}"
     flask-app:
         image: python:3.12-slim
         container_name: ${FLASK_HOSTNAME}
@@ -64,3 +62,5 @@ networks:
     default:
     proxy:
         external: true
+volumes:
+    skinport_db_data:
