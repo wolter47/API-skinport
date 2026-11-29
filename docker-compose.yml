@@ -2,6 +2,7 @@ services:
     db:
         image: mysql:8.0
         container_name: ${DB_HOSTNAME}
+        networks: [dbnet]
         environment:
             MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
             MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -10,8 +11,6 @@ services:
         volumes:
             - ./DB/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql:ro
             - skinport_db_data:/var/lib/mysql
-        ports:
-            - "${DB_PORT_EXTERNAL}:${DB_PORT_INTERNAL}"
         healthcheck:
             test:
                 [
@@ -25,16 +24,30 @@ services:
     node-app:
         image: node:18
         container_name: ${NODEJS_HOSTNAME}
+        networks: [dbnet, default]
         working_dir: /usr/src/app
         depends_on:
             db:
                 condition: service_healthy
         volumes:
             - ./JS:/usr/src/app
+        environment:
+            DB_HOSTNAME: ${DB_HOSTNAME}
+            DB_PORT_INTERNAL: ${DB_PORT_INTERNAL}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            FLASK_URL: http://flask-app:5000
+            ACCEPTED_ITEMS: "${ACCEPTED_ITEMS}"
+            SALES_HISTORY_INTERVAL_MS: ${SALES_HISTORY_INTERVAL_MS}
+
         command: sh -c "npm install && node main.js"
     flask-app:
         image: python:3.12-slim
         container_name: ${FLASK_HOSTNAME}
+        networks: [dbnet, default, proxy]
+        ports:
+            - "${FLASK_PORT_EXTERNAL}:${FLASK_PORT_INTERNAL}"
         working_dir: /usr/src/app
         depends_on:
             db:
@@ -49,9 +62,6 @@ services:
             MYSQL_PASSWORD: ${MYSQL_PASSWORD}
             MYSQL_DATABASE: ${MYSQL_DATABASE}
         command: sh -c "pip install --no-cache-dir -r requirements.txt && python API_handler.py"
-        ports:
-            - "${FLASK_PORT_EXTERNAL}:${FLASK_PORT_INTERNAL}"
-        networks: [default, proxy]
         labels:
             - traefik.enable=true
             - traefik.docker.network=proxy
@@ -59,6 +69,8 @@ services:
             - traefik.http.routers.flask.entrypoints=web
             - traefik.http.services.flask.loadbalancer.server.port=5000
 networks:
+    dbnet:
+        internal: true
     default:
     proxy:
         external: true
