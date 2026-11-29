@@ -1,7 +1,6 @@
 services:
-    db:
+    skinport-db:
         image: mysql:8.0
-        container_name: ${DB_HOSTNAME}
         networks: [dbnet]
         environment:
             MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -20,14 +19,16 @@ services:
             interval: 5s
             timeout: 5s
             retries: 5
-
-    node-app:
+        labels:
+            stack: skinport
+    skinport-scanner:
         image: node:18
-        container_name: ${NODEJS_HOSTNAME}
         networks: [dbnet, default]
         working_dir: /usr/src/app
         depends_on:
-            db:
+            skinport-web:
+                condition: service_started
+            skinport-db:
                 condition: service_healthy
         volumes:
             - ./JS:/usr/src/app
@@ -42,15 +43,16 @@ services:
             SALES_HISTORY_INTERVAL_MS: ${SALES_HISTORY_INTERVAL_MS}
 
         command: sh -c "npm install && node main.js"
-    flask-app:
+        labels:
+            stack: skinport
+    skinport-web:
         image: python:3.12-slim
-        container_name: ${FLASK_HOSTNAME}
         networks: [dbnet, default, proxy]
         ports:
             - "${FLASK_PORT_EXTERNAL}:${FLASK_PORT_INTERNAL}"
         working_dir: /usr/src/app
         depends_on:
-            db:
+            skinport-db:
                 condition: service_healthy
         volumes:
             - ./FLASK:/usr/src/app
@@ -63,12 +65,13 @@ services:
             MYSQL_DATABASE: ${MYSQL_DATABASE}
         command: sh -c "pip install --no-cache-dir -r requirements.txt && python API_handler.py"
         labels:
-            - traefik.enable=true
-            - traefik.docker.network=proxy
-            - traefik.http.routers.flask.rule=Host(`skinport.localhost`)
-            - traefik.http.routers.flask.entrypoints=websecure
-            - traefik.http.routers.flask.tls=true
-            - traefik.http.services.flask.loadbalancer.server.port=5000
+            traefik.enable: true
+            traefik.docker.network: proxy
+            traefik.http.routers.flask.rule: "Host(`skinport.localhost`)"
+            traefik.http.routers.flask.entrypoints: "websecure"
+            traefik.http.routers.flask.tls: true
+            traefik.http.services.flask.loadbalancer.server.port: 5000
+            stack: skinport
 networks:
     dbnet:
         internal: true
