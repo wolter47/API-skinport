@@ -53,3 +53,14 @@ services:
         command: sh -c "pip install --no-cache-dir -r requirements.txt && python API_handler.py"
         ports:
             - "${FLASK_PORT_EXTERNAL}:${FLASK_PORT_INTERNAL}"
+        networks: [default, proxy]
+        labels:
+            - traefik.enable=true
+            - traefik.docker.network=proxy
+            - traefik.http.routers.flask.rule=Host(`flask.localhost`)
+            - traefik.http.routers.flask.entrypoints=web
+            - traefik.http.services.flask.loadbalancer.server.port=5000
+networks:
+    default:
+    proxy:
+        external: true
