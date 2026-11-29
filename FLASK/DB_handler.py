@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 load_dotenv("../.env")
 
 dbInstance = mysql.connector.connect(
-    host="localhost",
-    port=os.getenv("DB_PORT_EXTERNAL"),
+    host=os.getenv("DB_HOSTNAME"),
+    port=os.getenv("DB_PORT_INTERNAL"),
     user=os.getenv("MYSQL_USER"),
     password=os.getenv("MYSQL_PASSWORD"),
     database=os.getenv("MYSQL_DATABASE")

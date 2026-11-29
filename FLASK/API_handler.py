@@ -12,7 +12,7 @@ def hello_world():
 
 @app.route("/api/socket",methods=["POST"])
 def POST_socket_listener():
-    data = request.get_json([])
+    data = request.get_json()
     
     items.append(calculate_profit_rating(
         market_hash_name=data["market_hash_name"],
@@ -27,4 +27,4 @@ def POST_socket_listener():
     }), 200
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)

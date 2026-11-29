@@ -11,6 +11,13 @@ await dbInstance.connectDB();
 await apiInstance.webSocketConnect();
 
 // start checking sales history every 40 seconds
-await apiInstance.startCheckSalesHistory();
+apiInstance.startCheckSalesHistory();
 
 await apiInstance.listenToSaleFeed();
+
+setInterval(() => {
+    const mb = Math.round(process.memoryUsage().heapUsed / 1024 / 1024);
+    console.log(
+        `heap ${mb} MB | queue ${apiInstance.queue.length} | seen ${apiInstance.seen.size} | dropped ${apiInstance.dropped}`,
+    );
+}, 10000);
