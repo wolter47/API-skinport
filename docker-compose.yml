@@ -34,3 +34,22 @@ services:
         command: sh -c "npm install && node main.js"
         ports:
             - "${NodeJS_PORT_EXTERNAL}:${NodeJS_PORT_INTERNAL}"
+    flask-app:
+        image: python:3.12-slim
+        container_name: ${FLASK_HOSTNAME}
+        working_dir: /usr/src/app
+        depends_on:
+            db:
+                condition: service_healthy
+        volumes:
+            - ./FLASK:/usr/src/app
+            - ./.env:/usr/src/.env
+        environment:
+            DB_HOSTNAME: ${DB_HOSTNAME}
+            DB_PORT_INTERNAL: ${DB_PORT_INTERNAL}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+        command: sh -c "pip install --no-cache-dir -r requirements.txt && python API_handler.py"
+        ports:
+            - "${FLASK_PORT_EXTERNAL}:${FLASK_PORT_INTERNAL}"
