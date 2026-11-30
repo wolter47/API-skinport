@@ -73,7 +73,7 @@ services:
             traefik.http.routers.skinport-web.rule: "Host(`skinport-web.localhost`)"
             traefik.http.routers.skinport-web.entrypoints: "websecure"
             traefik.http.routers.skinport-web.tls: true
-            traefik.http.services.skinport-web.loadbalancer.server.port: 5000"
+            traefik.http.services.skinport-web.loadbalancer.server.port: 5000
             stack: skinport
 networks:
     dbnet:
