@@ -50,22 +50,25 @@ class API_Handler {
             market_hash_name: this.cases.join(","),
             currency: "EUR",
         });
-
-        //get skinport data
-        (async () => {
-            const response = await fetch(
-                `https://api.skinport.com/v1/sales/history?${params}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Accept-Encoding": "br",
+        try {
+            //get skinport data
+            (async () => {
+                const response = await fetch(
+                    `https://api.skinport.com/v1/sales/history?${params}`,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Accept-Encoding": "br",
+                        },
                     },
-                },
-            );
+                );
 
-            const data = await response.json();
-            dbInstance.replaceData(data);
-        })();
+                const data = await response.json();
+                dbInstance.replaceData(data);
+            })();
+        } catch (err) {
+            console.error(`Skinport onbereikbaar, sla over:`, err.message);
+        }
     }
 
     async webSocketConnect() {
@@ -137,50 +140,6 @@ class API_Handler {
             this.draining = false;
         }
     }
-    // async listenToSaleFeed() {
-    //     console.log("listening to salesfeed..");
-    //     this.socket.on("saleFeed", async (result) => {
-    //         if ((result.eventType = "listed")) {
-    //             let count = 0;
-    //             var prevOutput = "";
-    //             var output = "";
-    //             for (let i = 0; i < result.sales.length; i++) {
-    //                 if (this.cases.includes(result.sales[i].marketHashName)) {
-    //                     output =
-    //                         `${result.sales[i].marketName} listed for ${
-    //                             result.sales[i].salePrice / 100
-    //                         }` +
-    //                         ` ${result.sales[i].currency} https://skinport.com/nl/item/${result.sales[i].url}/${result.sales[i].saleId}`;
-
-    //                     if ((prevOutput = output)) {
-    //                         count++;
-    //                     }
-
-    //                     prevOutput = output;
-    //                 }
-    //             }
-
-    //             const json = {
-    //                 market_hash_name: result.sales[0].marketName,
-    //                 price: result.sales[0].salePrice / 100,
-    //                 time: new Date().toISOString(),
-    //                 link: `https://skinport.com/nl/item/${result.sales[0].url}/${result.sales[0].saleId}`,
-    //             };
-
-    //             if (count != 0) {
-    //                 console.log(count + "x " + output);
-
-    //                 await this.postToFlaskAPI(json);
-    //             }
-    //         }
-    //     });
-
-    //     this.socket.emit("saleFeedJoin", {
-    //         currency: "EUR",
-    //         locale: "en",
-    //         appid: 730,
-    //     });
-    // }
     async postToFlaskAPI(body) {
         const payload = JSON.stringify(body);
         console.log("POST ->", payload);
@@ -188,7 +147,10 @@ class API_Handler {
         try {
             const res = await fetch(`${FLASK_URL}/api/socket`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-scanner-token": process.env.SCANNER_TOKEN,
+                },
                 body: payload,
             });
 

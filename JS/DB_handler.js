@@ -57,13 +57,6 @@ class DB_Handler {
                     if (err) throw err;
                 });
             });
-
-            // for(let j = 0; j < tableNames.length; j++) {
-            //     const values = Object.values(filtered.tableNames[j]);
-            //     console.log(values);
-            //     const query = `REPLACE INTO tblSkinport_${tableNames[j]}${columns} VALUES ?`;
-            //     con.query(query, [values])
-            // }
         }
     }
 }

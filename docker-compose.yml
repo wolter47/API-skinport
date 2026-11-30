@@ -25,6 +25,7 @@ services:
         image: node:18
         networks: [dbnet, default]
         working_dir: /usr/src/app
+        restart: unless-stopped
         depends_on:
             skinport-web:
                 condition: service_started
@@ -33,6 +34,7 @@ services:
         volumes:
             - ./JS:/usr/src/app
         environment:
+            SCANNER_TOKEN: ${SCANNER_TOKEN}
             DB_HOSTNAME: ${DB_HOSTNAME}
             DB_PORT_INTERNAL: ${DB_PORT_INTERNAL}
             MYSQL_USER: ${MYSQL_USER}
@@ -56,8 +58,8 @@ services:
                 condition: service_healthy
         volumes:
             - ./FLASK:/usr/src/app
-            - ./.env:/usr/src/.env
         environment:
+            SCANNER_TOKEN: ${SCANNER_TOKEN}
             DB_HOSTNAME: ${DB_HOSTNAME}
             DB_PORT_INTERNAL: ${DB_PORT_INTERNAL}
             MYSQL_USER: ${MYSQL_USER}
@@ -65,12 +67,13 @@ services:
             MYSQL_DATABASE: ${MYSQL_DATABASE}
         command: sh -c "pip install --no-cache-dir -r requirements.txt && python API_handler.py"
         labels:
+            traefik.http.routers.skinport-web.middlewares: "basis-auth@docker"
             traefik.enable: true
             traefik.docker.network: proxy
             traefik.http.routers.skinport-web.rule: "Host(`skinport-web.localhost`)"
             traefik.http.routers.skinport-web.entrypoints: "websecure"
             traefik.http.routers.skinport-web.tls: true
-            traefik.http.services.skinport-web.loadbalancer.server.port: 5000
+            traefik.http.services.skinport-web.loadbalancer.server.port: 5000"
             stack: skinport
 networks:
     dbnet:
