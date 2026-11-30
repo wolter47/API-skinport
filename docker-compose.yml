@@ -38,7 +38,7 @@ services:
             MYSQL_USER: ${MYSQL_USER}
             MYSQL_PASSWORD: ${MYSQL_PASSWORD}
             MYSQL_DATABASE: ${MYSQL_DATABASE}
-            FLASK_URL: http://flask-app:5000
+            FLASK_URL: ${FLASK_URL}
             ACCEPTED_ITEMS: "${ACCEPTED_ITEMS}"
             SALES_HISTORY_INTERVAL_MS: ${SALES_HISTORY_INTERVAL_MS}
 
